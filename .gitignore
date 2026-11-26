@@ -1,0 +1,8 @@
+.server.pid
+node_modules/
+npm-debug.log*
+*.webm
+*.mp4
+*.log
+.DS_Store
+Thumbs.db

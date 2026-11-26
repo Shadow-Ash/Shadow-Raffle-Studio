@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0a0b">
+<title>Shadow Raffle Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#10100f;--panel:#191817;--panel2:#24211f;--text:#f0e8df;--muted:#a0958b;--line:#3c3630;--accent:#ef4f2d;--accent2:#ff8061;--danger:#ff7777;--shadow:0 24px 70px #0009}
+[data-theme=light]{color-scheme:light;--bg:#eee8e0;--panel:#f9f6f1;--panel2:#eae2d9;--text:#211a17;--muted:#786e64;--line:#d5c9bd;--accent:#d73c20;--accent2:#a92e18;--danger:#bd3c37;--shadow:0 24px 70px #50321d18}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.app{max-width:1600px;margin:auto;padding:26px clamp(16px,3vw,42px) 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:30px;border-bottom:1px solid var(--line);padding-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.brandmark{height:46px;width:46px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;border:1px solid #ffffff26;box-shadow:0 6px 26px #e044252c;flex:0 0 auto}
+.brandmark img{width:100%;height:100%;object-fit:cover}
+.eyebrow{color:var(--muted);font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:850}
+.brand h1{font-size:clamp(19px,2.4vw,27px);line-height:1.05;margin:0;letter-spacing:-.055em;font-weight:850}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:transparent;color:var(--text);padding:10px 14px;border-radius:999px;font-weight:720;transition:background .15s,border-color .15s,color .15s}
+.btn:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pill{border:1px solid var(--line);border-radius:99px;padding:6px 10px;color:var(--muted);font-size:11px;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(340px,.82fr);gap:clamp(14px,2vw,26px);align-items:start}
+.stage,.sidecard{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.stage{padding:clamp(14px,2.2vw,28px);display:flex;flex-direction:column;min-height:760px;overflow:hidden;position:relative}.stage:before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.stagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.stagehead h2{font-size:17px;margin:0 0 5px;letter-spacing:-.035em}
+.stagehead p{margin:0;color:var(--muted);font-size:12px}
+.wheelzone{flex:1;display:grid;place-items:center;position:relative;min-height:480px;padding:24px 0}
+.wheel-wrap{width:min(100%,min(70vh,720px));aspect-ratio:1;position:relative;filter:drop-shadow(0 20px 34px #0009)}
+canvas#wheel{width:100%;height:100%;display:block}
+.pointer{position:absolute;z-index:3;left:50%;top:-2px;transform:translateX(-50%);width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:36px solid #e04425;filter:drop-shadow(0 3px 4px #0009)}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:17%;aspect-ratio:1;border-radius:50%;border:6px solid #17100e;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 2px 14px #000a;z-index:2}
+.hub img{width:100%;height:100%;object-fit:cover}
+.winner-banner{position:absolute;inset:auto 10px 8px;display:none;text-align:center;pointer-events:none;z-index:5}
+.winner-banner.show{display:block}
+.winner-banner span{background:var(--accent);color:#fff;padding:9px 16px;border-radius:99px;font-weight:900;box-shadow:0 6px 25px #0007}
+.controls{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0 2px}
+.spin{min-width:190px;padding:15px 24px;border-radius:999px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.below{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;margin-top:16px;border-top:1px solid var(--line);padding-top:13px}
+.side{display:flex;flex-direction:column;gap:14px}
+.sidecard{padding:18px}
+.cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.cardhead h3{font-size:11px;margin:0;letter-spacing:.13em;text-transform:uppercase;color:var(--accent2)}
+.small{font-size:11px;color:var(--muted)}
+.entry-tools{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.entry-tools .btn{font-size:11px;padding:7px 10px}
+.entries{width:100%;min-height:180px;height:220px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--text);font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}.entries:focus{border-color:var(--accent);outline:none}
+.entry-meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;margin-top:8px;flex-wrap:wrap}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field label{display:block;color:var(--muted);font-size:10px;margin-bottom:6px;letter-spacing:.06em;text-transform:uppercase}
+.field input,.field select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px;color:var(--text)}
+.field.full{grid-column:1/-1}
+.toggleline{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.toggleline:last-child{border:0}
+.toggleline span{font-size:12px}
+.switch{appearance:none;width:34px;height:19px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;transition:.2s}
+.switch:before{content:"";position:absolute;width:13px;height:13px;left:3px;top:3px;border-radius:50%;background:white;transition:.2s}
+.switch:checked{background:var(--accent)}
+.switch:checked:before{left:18px;background:#fff}
+.history{display:flex;flex-direction:column;gap:8px;max-height:180px;overflow:auto}
+.historyitem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 11px;background:var(--bg);border:1px solid var(--line);border-radius:11px;font-size:12px}
+.historyitem strong{color:var(--accent2)}
+.historyitem small{color:var(--muted)}
+.empty{color:var(--muted);font-size:12px;padding:12px 0}
+.fab{position:fixed;right:24px;bottom:24px;width:50px;height:50px;border-radius:16px;background:var(--accent);color:#fff;font-size:21px;box-shadow:0 12px 35px #0008;z-index:15}
+.note-panel{position:fixed;right:24px;bottom:86px;width:min(370px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:var(--shadow);z-index:15;display:none}
+.note-panel.open{display:block}
+.note-panel textarea{width:100%;height:160px;resize:vertical;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px}
+.notehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.notehead strong{font-size:12px}
+.recording{position:fixed;left:24px;bottom:24px;display:none;align-items:center;gap:8px;padding:9px 12px;border-radius:99px;background:#351719;color:#ffb9aa;z-index:16;font-size:11px;font-weight:800}
+.recording.show{display:flex}
+.dot{width:8px;height:8px;border-radius:50%;background:#ff5656;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.modal-backdrop{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:30;padding:16px}
+.modal-backdrop.open{display:grid}
+.modal{width:min(460px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+.modal h2{margin:0 0 6px;font-size:18px}
+.modal p{color:var(--muted);font-size:12px}
+.winner-name{font-size:clamp(25px,5vw,39px);font-weight:950;letter-spacing:-.04em;color:var(--accent2);margin:20px 0 6px;overflow-wrap:anywhere}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.fullscreen .app{max-width:none}
+.fullscreen .layout{grid-template-columns:minmax(0,1fr) 370px}
+.fullscreen .wheel-wrap{width:min(78vh,800px)}
+.fullscreen .stage{min-height:calc(100vh - 100px)}
+.fullscreen .wheelzone{min-height:56vh}
+@media(max-width:950px){.layout{grid-template-columns:1fr}.stage{min-height:600px}.wheel-wrap{width:min(80vw,600px)}.side{display:grid;grid-template-columns:1fr 1fr}.sidecard:first-child{grid-column:1/-1}}
+@media(max-width:600px){.app{padding:14px}.top{align-items:flex-start}.toolbar{justify-content:flex-end}.brand h1{font-size:15px}.stage{padding:14px;min-height:530px}.wheelzone{min-height:360px}.side{display:flex}.sidecard{padding:13px}.settings{grid-template-columns:1fr 1fr}.below{flex-direction:column;align-items:flex-start}.fab{right:14px;bottom:14px}.recording{left:14px;bottom:14px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* Editorial / industrial visual finish */
+body{background:radial-gradient(ellipse at 14% 0%,#4b1d1428,transparent 34%),radial-gradient(ellipse at 90% 75%,#59302216,transparent 32%),var(--bg);background-attachment:fixed}
+.top{position:relative}
+.brand h1{font-size:clamp(20px,2.5vw,29px);font-weight:900;letter-spacing:-.065em;text-transform:uppercase}
+.brand .eyebrow{font-size:9px;letter-spacing:.19em;margin-top:5px}
+.brandmark{border-radius:15px;box-shadow:0 7px 30px #e0442528}
+.pill{border-color:color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.stage{border-radius:25px;background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 94%,white 6%),var(--panel) 46%);box-shadow:0 30px 90px #0007}
+.stage:before{width:4px;box-shadow:0 0 22px #ef4f2d77}
+.stagehead h2{font-size:19px;letter-spacing:-.05em;text-transform:uppercase}
+.stagehead p{font-size:12px;letter-spacing:.01em}
+.wheelzone{background:radial-gradient(ellipse at 50% 52%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 61%)}
+.wheel-wrap{filter:drop-shadow(0 25px 42px #000b)}
+.sidecard{border-radius:19px;background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 96%,white 4%),var(--panel));box-shadow:0 14px 40px #0004;transition:border-color .18s,transform .18s}
+.sidecard:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.cardhead{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.cardhead h3{font-size:10px;letter-spacing:.16em}
+.entry-tools .btn{border-radius:8px}
+.entries{background:color-mix(in srgb,var(--bg) 88%,var(--accent) 4%);line-height:1.8}
+.field select,.field input{border-radius:8px}
+.toggleline{padding:12px 0}
+.historyitem{border-radius:8px}
+.btn{letter-spacing:.015em}
+.btn.primary{box-shadow:0 8px 22px #ef4f2d2a}
+.spin{min-width:205px;padding:16px 28px;font-weight:900;letter-spacing:.11em;box-shadow:0 12px 26px #ef4f2d33}
+.spin:hover{transform:translateY(-2px);box-shadow:0 16px 32px #ef4f2d44}
+.fab{border-radius:15px;font-weight:900}
+.note-panel{border-radius:18px}
+@media(max-width:650px){.brandmark{border-radius:12px}.stage{border-radius:19px}.sidecard{border-radius:15px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header class="top">
+ <div class="brand"><div class="brandmark"><img src="asset/Tangem%20India%20Logo.jpg" alt="Tangem India logo"></div><div><h1>SHADOW RAFFLE STUDIO</h1><div class="eyebrow">Weighted draws · built for live giveaways</div></div></div>
+ <div class="toolbar"><span class="pill" id="statusPill">● READY</span><button class="btn ghost" id="themeBtn">Light mode</button><button class="btn ghost" id="fullscreenBtn">⛶ Fullscreen</button></div>
+</header>
+<main class="layout">
+<section class="stage">
+ <div class="stagehead"><div><h2>THE DRAW</h2><p>Every ticket gets equal space. More tickets means more chances.</p></div><span class="pill" id="totalPill">0 entries</span></div>
+ <div class="wheelzone">
+  <div class="wheel-wrap"><div class="pointer"></div><canvas id="wheel" width="1200" height="1200" aria-label="Equal-slot raffle wheel"></canvas><div class="hub"><img src="asset/Tangem%20India%20Logo.jpg" alt="Tangem India"></div></div>
+  <div class="winner-banner" id="winnerBanner"><span id="winnerBannerText"></span></div>
+ </div>
+ <div class="controls"><button class="btn primary spin" id="spinBtn">↻ &nbsp; SPIN THE WHEEL</button><button class="btn" id="autoBtn">▶ Auto spin: Off</button><button class="btn" id="resetBtn">↺ Reset</button></div>
+ <div class="below"><span>Secure random selection · equal-angle tickets · 60 FPS animation target</span><span id="participantPill">0 participants</span></div>
+</section>
+<aside class="side">
+ <section class="sidecard">
+  <div class="cardhead"><h3>01 / ENTRY LIST</h3><span class="small">250k ticket capacity</span></div>
+  <div class="entry-tools"><button class="btn" id="sampleBtn">Load example</button><button class="btn" id="clearBtn">Clear all</button><button class="btn primary" id="parseBtn">Apply list</button></div>
+  <textarea class="entries" id="entriesInput" spellcheck="false" aria-label="Participant entries" placeholder="@username — 53 entries"></textarea>
+  <div class="entry-meta"><span id="parseStatus">Preparing participants…</span><span id="weightStatus">0 total entries</span></div>
+ </section>
+ <section class="sidecard">
+  <div class="cardhead"><h3>02 / SPIN CONTROL</h3><span class="small">Tune the moment</span></div>
+  <div class="settings">
+   <div class="field"><label for="duration">Spin duration</label><select id="duration"><option value="4">4 seconds</option><option value="6" selected>6 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option><option value="12">12 seconds</option><option value="15">15 seconds</option><option value="20">20 seconds</option></select></div>
+   <div class="field"><label for="turns">Full rotations</label><select id="turns"><option>4</option><option selected>6</option><option>8</option><option>10</option><option>12</option></select></div>
+   <div class="field full"><label for="winnerMode">Winner handling</label><select id="winnerMode"><option value="keep">Keep winner in next draw</option><option value="remove">Remove winner after draw</option></select></div>
+  </div>
+  <div class="toggleline"><span>Automatic spin (continuous)</span><input class="switch" id="autoToggle" type="checkbox"></div>
+  <div class="toggleline"><span>Announce winner popup</span><input class="switch" id="announceToggle" type="checkbox" checked></div>
+ </section>
+ <section class="sidecard">
+  <div class="cardhead"><h3>03 / CAPTURE</h3><span class="small" id="recordSupport">60 FPS target</span></div>
+  <p class="small" style="margin:0 0 12px">Capture this tab at up to 60 FPS. The local encoder creates a clean MP4 with software H.264 encoding. Choose This Tab in Chrome's picker.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="recordBtn">● Start recording</button><button class="btn" id="stopRecordBtn" disabled>Stop & save MP4</button></div>
+  <div class="small" id="recordStatus" style="margin-top:9px">Checking local MP4 encoder…</div>
+ </section>
+ <section class="sidecard">
+  <div class="cardhead"><h3>04 / WINNER LOG</h3><button class="btn ghost" id="clearHistoryBtn" style="padding:5px 8px;font-size:10px">Clear</button></div>
+  <div class="history" id="history"><div class="empty">No winners yet. The first spin is waiting.</div></div>
+ </section>
+</aside>
+</main>
+</div>
+<button class="fab" id="noteFab" title="Presenter notes / text editor">T</button>
+<div class="note-panel" id="notePanel"><div class="notehead"><strong>PRESENTER NOTES</strong><button class="btn ghost" id="closeNotes" style="padding:4px 8px">✕</button></div><textarea id="noteText" placeholder="Type a message for your audience…"></textarea><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="small">Visible on this tab</span><button class="btn" id="copyNote">Copy text</button></div></div>
+<div class="recording" id="recordingBadge"><span class="dot"></span> RECORDING <span id="recordClock">00:00</span></div>
+<div class="modal-backdrop" id="winnerModal"><div class="modal"><div class="eyebrow">SHADOW RAFFLE STUDIO / RESULT</div><h2>We have a winner!</h2><div class="winner-name" id="winnerName">—</div><div class="small" id="winnerDetails"></div><p id="winnerOdds"></p><div class="modal-actions"><button class="btn" id="closeWinner">Close</button><button class="btn primary" id="copyWinner">Copy winner</button></div></div></div>
+<script src="/raffle-engine.js"></script>
+<script>
+(()=> {
+'use strict';
+const sample=[
+"1. [@ekalavy96](https://t.me/ekalavy96) — 53 entries",
+"2. [@user7608656825](https://t.me/user7608656825) — 35 entries",
+"3. [@Jennaagr](https://t.me/Jennaagr) — 19 entries",
+"4. [@Rifty_7](https://t.me/Rifty_7) — 15 entries",
+"5. [@sachinsolanki1](https://t.me/sachinsolanki1) — 15 entries",
+"6. [@lucky10900](https://t.me/lucky10900) — 11 entries",
+"7. [@vishnufx_07](https://t.me/vishnufx_07) — 10 entries",
+"8. [@Hardcore_murph](https://t.me/Hardcore_murph) — 8 entries",
+"9. [@SaChiNPS5](https://t.me/SaChiNPS5) — 7 entries",
+"10. [@DIGITALGURU5](https://t.me/DIGITALGURU5) — 6 entries",
+"11. [@REXX_AM](https://t.me/REXX_AM) — 6 entries",
+"12. [@RekhaS175](https://t.me/RekhaS175) — 5 entries",
+"13. [@Raone00234h](https://t.me/Raone00234h) — 2 entries",
+"14. [@Sarvan_sunny](https://t.me/Sarvan_sunny) — 2 entries",
+"15. [@Vampireey](https://t.me/Vampireey) — 2 entries",
+"16. [@EGOIST_W3](https://t.me/EGOIST_W3) — 1 entry",
+"17. [@maitrey](https://t.me/maitrey) — 1 entry",
+"18. [@Rahul82638](https://t.me/Rahul82638) — 1 entry"
+].join("\n");
+const MAX_TICKETS=250000,TWO_PI=Math.PI*2,CANVAS_SIZE=1200,CENTER=600,RADIUS=548;
+const $=id=>document.getElementById(id);
+const canvas=$('wheel'),ctx=canvas.getContext('2d',{alpha:true});
+const wheelBase=document.createElement('canvas');wheelBase.width=CANVAS_SIZE;wheelBase.height=CANVAS_SIZE;
+const baseCtx=wheelBase.getContext('2d',{alpha:true});
+const palette=['#e04425','#f6f0ec','#2a211e','#9f2c1b','#dbb9aa','#5b2620','#ef7555','#ded4ce','#7f2118','#a99a92','#c84327','#362c28','#f4c3b2','#74645c','#b73820','#eee8e4'];
+let participants=[],slots=new Uint32Array(0),history=[],rotation=0,spinning=false,autoMode=false,autoTimer=null,mediaRecorder=null,recordStream=null,recordChunks=[],recordClockTimer=null;
+function totalEntries(){return slots.length}
+function parseEntries(text){
+ const map=new Map();
+ for(const raw of text.split(/\r?\n/)){
+  const line=raw.trim();if(!line)continue;
+  const markdown=line.match(/\[@?([^\]]+)\]\((?:https?:\/\/)?(?:t\.me\/)?[^)]+\)/i);
+  const plain=line.match(/@([A-Za-z0-9_]{3,})/);
+  const fallback=line.match(/^\s*\d*[.)]?\s*([A-Za-z0-9_]{3,})\s*(?:[,;:=—–-]+)\s*(\d+)\s*$/);
+  const name=markdown?markdown[1].replace(/^@/,''):plain?plain[1]:fallback?fallback[1]:'';
+  const qty=line.match(/(?:[—–-]\s*|[,;:=]\s*)(\d+)\s*(?:entries|entry|tickets|ticket|x)?\s*$/i);
+  const count=fallback&&!markdown&&!plain?fallback[2]:qty?qty[1]:'';
+  const n=Number(count);
+  if(!name||!Number.isSafeInteger(n)||n<1)continue;
+  const key=name.toLowerCase();
+  if(map.has(key))map.get(key).entries+=n;
+  else map.set(key,{name:'@'+name,entries:n});
+ }
+ return [...map.values()];
+}
+function updateStats(){
+ const n=totalEntries(),sum=participants.length;
+ $('totalPill').textContent=n.toLocaleString()+' entries';
+ $('participantPill').textContent=sum.toLocaleString()+' participants';
+ $('weightStatus').textContent=n.toLocaleString()+' total tickets';
+ $('statusPill').textContent=spinning?'● SPINNING':(n?'● READY':'● ADD ENTRIES');
+}
+function colorFor(index){return palette[index%palette.length]}
+function buildWheelBase(){
+ const n=slots.length;
+ baseCtx.clearRect(0,0,CANVAS_SIZE,CANVAS_SIZE);
+ if(!n){
+  baseCtx.beginPath();baseCtx.arc(CENTER,CENTER,RADIUS,0,TWO_PI);baseCtx.fillStyle='#211e1d';baseCtx.fill();baseCtx.strokeStyle='#77675f';baseCtx.lineWidth=10;baseCtx.stroke();
+  baseCtx.fillStyle='#d7c9c1';baseCtx.font='bold 34px system-ui';baseCtx.textAlign='center';baseCtx.fillText('ADD PARTICIPANTS',CENTER,CENTER+12);
+  draw();return;
+ }
+ if(n<=180){
+  const step=TWO_PI/n;
+  for(let i=0;i<n;i++){
+   const start=-Math.PI/2+i*step,end=start+step;
+   baseCtx.beginPath();baseCtx.moveTo(CENTER,CENTER);baseCtx.arc(CENTER,CENTER,RADIUS,start,end);baseCtx.closePath();
+   baseCtx.fillStyle=colorFor(slots[i]);baseCtx.fill();
+   if(n<=70){baseCtx.strokeStyle='#1a1412';baseCtx.lineWidth=2;baseCtx.stroke()}
+   if(n<=30&&step>0.2){
+    baseCtx.save();baseCtx.translate(CENTER,CENTER);baseCtx.rotate(start+step/2);
+    baseCtx.textAlign='right';baseCtx.fillStyle='#160f0d';baseCtx.font='800 17px system-ui';
+    let label=participants[slots[i]].name;
+    if(label.length>16)label=label.slice(0,14)+'…';
+    baseCtx.fillText(label,RADIUS-22,5);baseCtx.restore();
+   }
+  }
+ }else{
+  const image=baseCtx.createImageData(CANVAS_SIZE,CANVAS_SIZE),data=image.data;
+  const colors=palette.map(hex=>[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)]);
+  const maxDist=RADIUS*RADIUS,increment=TWO_PI/n;
+  for(let y=0;y<CANVAS_SIZE;y++){
+   const dy=y-CENTER,dy2=dy*dy;
+   for(let x=0;x<CANVAS_SIZE;x++){
+    const dx=x-CENTER;
+    if(dx*dx+dy2>maxDist)continue;
+    let theta=Math.atan2(dy,dx)+Math.PI/2;
+    if(theta<0)theta+=TWO_PI;
+    const slotIndex=Math.min(n-1,Math.floor(theta/increment));
+    const color=colors[slots[slotIndex]%colors.length],at=(y*CANVAS_SIZE+x)*4;
+    data[at]=color[0];data[at+1]=color[1];data[at+2]=color[2];data[at+3]=255;
+   }
+  }
+  baseCtx.putImageData(image,0,0);
+ }
+ baseCtx.beginPath();baseCtx.arc(CENTER,CENTER,RADIUS,0,TWO_PI);baseCtx.strokeStyle='#18110f';baseCtx.lineWidth=14;baseCtx.stroke();
+ baseCtx.beginPath();baseCtx.arc(CENTER,CENTER,RADIUS+9,0,TWO_PI);baseCtx.strokeStyle='#9b8980';baseCtx.lineWidth=7;baseCtx.stroke();
+ draw();
+}
+function draw(){
+ ctx.clearRect(0,0,CANVAS_SIZE,CANVAS_SIZE);
+ ctx.save();ctx.translate(CENTER,CENTER);ctx.rotate(rotation);ctx.drawImage(wheelBase,-CENTER,-CENTER);ctx.restore();
+}
+function prepare(parsed){
+ if(spinning)throw new Error('Wait for the current spin to finish before changing the list.');
+ $('parseStatus').textContent='Distributing individual tickets…';
+ participants=parsed;
+ const built=RaffleEngine.buildWheelSlots(participants,MAX_TICKETS);
+ slots=built.slots;
+ history=[];rotation=0;
+ buildWheelBase();updateStats();renderHistory();$('winnerBanner').classList.remove('show');
+ $('parseStatus').textContent=participants.length.toLocaleString()+' participants · '+slots.length.toLocaleString()+' individually spaced ticket slots';
+}
+function applyList(){
+ try{
+  const parsed=parseEntries($('entriesInput').value);
+  if(!parsed.length)throw new Error('No valid participants found. Use @username — 3 entries.');
+  prepare(parsed);
+ }catch(error){$('parseStatus').textContent=error.message}
+}
+function showWinner(winner,entries,total,probability){
+ history.unshift({name:winner.name,entries,probability,at:new Date()});
+ $('winnerBannerText').textContent='🏆 WINNER: '+winner.name;
+ $('winnerBanner').classList.add('show');
+ renderHistory();
+ if($('winnerMode').value==='remove'){
+  participants=participants.filter(p=>p.name.toLowerCase()!==winner.name.toLowerCase());
+  if(participants.length){
+   const built=RaffleEngine.buildWheelSlots(participants,MAX_TICKETS);slots=built.slots;rotation=0;buildWheelBase();
+  }else{slots=new Uint32Array(0);buildWheelBase()}
+  $('entriesInput').value=participants.map((p,i)=>(i+1)+'. '+p.name+' — '+p.entries+' entries').join('\n');
+  updateStats();
+ }
+ if($('announceToggle').checked){
+  $('winnerName').textContent=winner.name;
+  $('winnerDetails').textContent=entries.toLocaleString()+' tickets · '+entries.toLocaleString()+' equal chances';
+  $('winnerOdds').textContent='Chance before this draw: '+probability.toFixed(3)+'%';
+  $('winnerModal').classList.add('open');
+ }
+}
+function spin(onComplete){
+ if(spinning||!slots.length)return;
+ spinning=true;updateStats();$('spinBtn').disabled=true;
+ const selectedSlot=RaffleEngine.randomInt(slots.length);
+ const selectedParticipant=slots[selectedSlot];
+ const winner=participants[selectedParticipant];
+ const winnerEntries=winner.entries,total=slots.length,probability=winnerEntries/total*100;
+ const step=TWO_PI/total,target=-((selectedSlot+.5)*step);
+ const current=((rotation%TWO_PI)+TWO_PI)%TWO_PI;
+ const targetNorm=((target%TWO_PI)+TWO_PI)%TWO_PI;
+ const delta=(targetNorm-current+TWO_PI)%TWO_PI;
+ const duration=Number($('duration').value)*1000,turns=Number($('turns').value);
+ const start=rotation,end=start+turns*TWO_PI+delta,started=performance.now();
+ const ease=t=>1-Math.pow(1-t,5);
+ function frame(now){
+  const progress=Math.min(1,(now-started)/duration);
+  rotation=start+(end-start)*ease(progress);draw();
+  if(progress<1){requestAnimationFrame(frame)}
+  else{
+   rotation=end;draw();spinning=false;$('spinBtn').disabled=false;updateStats();
+   showWinner(winner,winnerEntries,total,probability);
+   if(typeof onComplete==='function')onComplete();
+  }
+ }
+ requestAnimationFrame(frame);
+}
+function renderHistory(){
+ $('history').innerHTML=history.length?history.map((h,i)=>'<div class="historyitem"><div><strong>#'+(history.length-i)+' '+escapeHtml(h.name)+'</strong><br><small>'+h.entries.toLocaleString()+' tickets · '+h.probability.toFixed(3)+'% chance</small></div><small>'+h.at.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</small></div>').join(''):'<div class="empty">No winners yet. The first spin is waiting.</div>';
+}
+function escapeHtml(value){return value.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function stopAuto(){
+ autoMode=false;$('autoToggle').checked=false;$('autoBtn').textContent='▶ Auto spin: Off';
+ if(autoTimer){clearTimeout(autoTimer);autoTimer=null}
+}
+function runAuto(){
+ if(!autoMode||spinning)return;
+ spin(()=>{if(autoMode)autoTimer=setTimeout(runAuto,1300)});
+}
+function toggleAuto(){
+ if(autoMode){stopAuto();return}
+ if(!slots.length){$('parseStatus').textContent='Load participants before starting Auto Spin.';return}
+ autoMode=true;$('autoToggle').checked=true;$('autoBtn').textContent='Ⅱ Stop auto spin';
+ runAuto();
+}
+$('entriesInput').value=sample;
+prepare(parseEntries(sample));
+$('parseBtn').onclick=applyList;
+$('sampleBtn').onclick=()=>{$('entriesInput').value=sample;applyList()};
+// Test-list generator removed from the public release.
+$('clearBtn').onclick=()=>{
+ if(spinning)return;stopAuto();participants=[];slots=new Uint32Array(0);history=[];rotation=0;
+ $('entriesInput').value='';$('winnerBanner').classList.remove('show');updateStats();buildWheelBase();renderHistory();$('parseStatus').textContent='Participant list cleared';
+};
+$('spinBtn').onclick=()=>spin();
+$('resetBtn').onclick=()=>{if(spinning)return;rotation=0;history=[];$('winnerBanner').classList.remove('show');buildWheelBase();renderHistory()};
+$('autoBtn').onclick=toggleAuto;
+$('autoToggle').onchange=e=>{if(e.target.checked&&!autoMode)toggleAuto();else if(!e.target.checked&&autoMode)stopAuto()};
+$('clearHistoryBtn').onclick=()=>{history=[];renderHistory();$('winnerBanner').classList.remove('show')};
+$('themeBtn').onclick=()=>{
+ const light=document.documentElement.dataset.theme!=='light';
+ document.documentElement.dataset.theme=light?'light':'dark';
+ $('themeBtn').textContent=light?'Dark mode':'Light mode';
+ document.querySelector('meta[name="theme-color"]').content=light?'#eee8e0':'#10100f';
+};
+$('fullscreenBtn').onclick=async()=>{
+ try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}
+ catch(error){$('recordStatus').textContent='Fullscreen is not available: '+error.message}
+};
+document.addEventListener('fullscreenchange',()=>{$('fullscreenBtn').textContent=document.fullscreenElement?'⤢ Exit fullscreen':'⛶ Fullscreen'});
+$('noteFab').onclick=()=>$('notePanel').classList.toggle('open');
+$('closeNotes').onclick=()=>$('notePanel').classList.remove('open');
+$('copyNote').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('noteText').value);$('copyNote').textContent='Copied';setTimeout(()=>$('copyNote').textContent='Copy text',1400)}
+ catch(error){$('copyNote').textContent='Copy unavailable'}
+};
+$('closeWinner').onclick=()=>$('winnerModal').classList.remove('open');
+$('winnerModal').onclick=e=>{if(e.target===$('winnerModal'))$('winnerModal').classList.remove('open')};
+$('copyWinner').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('winnerName').textContent);$('copyWinner').textContent='Copied'}
+ catch(error){}
+};
+async function saveBlob(blob,fileName){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fileName;
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
+}
+async function finalizeRecording(blob){
+ $('recordStatus').textContent='Encoding clean MP4 with software H.264…';
+ try{
+  const response=await fetch('/api/render-mp4',{method:'POST',headers:{'Content-Type':'video/webm'},body:blob});
+  if(!response.ok)throw new Error(await response.text());
+  const mp4=await response.blob();
+  if(!mp4.size)throw new Error('The encoder returned an empty MP4.');
+  await saveBlob(mp4,'shadow-raffle-studio-'+new Date().toISOString().replace(/[:.]/g,'-')+'.mp4');
+  $('recordStatus').textContent='MP4 saved · '+(mp4.size/1048576).toFixed(1)+' MB · software encoded';
+ }catch(error){
+  await saveBlob(blob,'shadow-raffle-studio-master-'+new Date().toISOString().replace(/[:.]/g,'-')+'.webm');
+  $('recordStatus').textContent='MP4 conversion unavailable. VP9 master saved as WebM. '+error.message;
+ }
+ $('recordingBadge').classList.remove('show');$('recordBtn').disabled=false;$('stopRecordBtn').disabled=true;
+ if(recordStream){recordStream.getTracks().forEach(track=>track.stop());recordStream=null}
+ clearInterval(recordClockTimer);mediaRecorder=null;
+}
+$('recordBtn').onclick=async()=>{
+ if(!navigator.mediaDevices?.getDisplayMedia||!window.MediaRecorder){$('recordStatus').textContent='Screen capture is not supported in this browser.';return}
+ try{
+  recordStream=await navigator.mediaDevices.getDisplayMedia({
+   video:{displaySurface:'browser',frameRate:{ideal:60,max:60},width:{ideal:1920},height:{ideal:1080}},
+   audio:true,preferCurrentTab:true,selfBrowserSurface:'include',surfaceSwitching:'exclude',systemAudio:'exclude'
+  });
+  const surface=recordStream.getVideoTracks()[0]?.getSettings()?.displaySurface;
+  if(surface&&surface!=='browser'){
+   recordStream.getTracks().forEach(track=>track.stop());recordStream=null;
+   throw new Error('Please choose This Tab in Chrome’s share picker, not a window or the entire screen.');
+  }
+  const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp9','video/webm;codecs=vp8,opus','video/webm'].find(type=>MediaRecorder.isTypeSupported(type));
+  if(!mime)throw new Error('This browser has no supported WebM recording codec.');
+  const captureTrack=recordStream.getVideoTracks()[0];
+  try{await captureTrack.applyConstraints({frameRate:{ideal:60,max:60}})}catch(error){}
+  const actualFps=Math.round(captureTrack.getSettings().frameRate||30);
+  mediaRecorder=new MediaRecorder(recordStream,{mimeType:mime,videoBitsPerSecond:16000000,audioBitsPerSecond:192000});
+  recordChunks=[];
+  mediaRecorder.ondataavailable=event=>{if(event.data&&event.data.size)recordChunks.push(event.data)};
+  mediaRecorder.onerror=event=>{$('recordStatus').textContent='Recording failed: '+(event.error?.message||'MediaRecorder error')};
+  mediaRecorder.onstop=async()=>{
+   const blob=new Blob(recordChunks,{type:mime});
+   if(blob.size)await finalizeRecording(blob);
+   else{
+    $('recordStatus').textContent='No video data was captured.';
+    $('recordingBadge').classList.remove('show');$('recordBtn').disabled=false;$('stopRecordBtn').disabled=true;
+    if(recordStream){recordStream.getTracks().forEach(track=>track.stop());recordStream=null}
+    clearInterval(recordClockTimer);mediaRecorder=null;
+   }
+  };
+  recordStream.getVideoTracks()[0].addEventListener('ended',()=>{if(mediaRecorder?.state==='recording')mediaRecorder.stop()});
+  mediaRecorder.start(2000);
+  $('recordBtn').disabled=true;$('stopRecordBtn').disabled=false;$('recordingBadge').classList.add('show');
+  $('recordStatus').textContent='Recording VP9 master · '+actualFps+' FPS';
+  let started=Date.now();
+  recordClockTimer=setInterval(()=>{
+   const seconds=Math.floor((Date.now()-started)/1000);
+   $('recordClock').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+  },500);
+ }catch(error){
+  if(recordStream){recordStream.getTracks().forEach(track=>track.stop());recordStream=null}
+  $('recordStatus').textContent=error.name==='NotAllowedError'?'Recording cancelled. Allow tab sharing to record.':error.message;
+ }
+};
+$('stopRecordBtn').onclick=()=>{
+ if(mediaRecorder?.state==='recording'){$('recordStatus').textContent='Finishing capture…';mediaRecorder.stop()}
+};
+fetch('/api/status').then(r=>r.json()).then(status=>{
+ $('recordStatus').textContent=status.ffmpeg?'Ready · 60 FPS capture target + software MP4 encoder':'MP4 encoder not found. Recording will save a VP9 WebM master.';
+}).catch(()=>$('recordStatus').textContent='Local encoder unavailable. Use the launcher to enable MP4 export.');
+})();
+</script>
+</body>
+</html>

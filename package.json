@@ -1,0 +1,13 @@
+{
+  "name": "shadow-raffle-studio",
+  "version": "1.0.0",
+  "private": false,
+  "description": "A local-first weighted raffle wheel with equal-angle tickets and MP4 recording.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.cjs"
+  }
+}
