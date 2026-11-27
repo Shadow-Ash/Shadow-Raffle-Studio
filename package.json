@@ -8,6 +8,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "start": "node server.cjs"
+    "start": "node launcher.cjs",
+    "server": "node server.cjs"
   }
 }

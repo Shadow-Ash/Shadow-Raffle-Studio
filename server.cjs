@@ -166,6 +166,18 @@ const server = http.createServer((req, res) => {
   send(res, 405, 'Method not allowed');
 });
 
+server.on('error', error => {
+  if (error && error.code === 'EADDRINUSE') {
+    console.log('Shadow Raffle Studio is already running at http://' + HOST + ':' + PORT);
+    console.log('Use "npm start" to reuse the running server and open a browser tab.');
+    process.exitCode = 0;
+    return;
+  }
+
+  console.error('Shadow Raffle Studio server error:', error);
+  process.exitCode = 1;
+});
+
 server.listen(PORT, HOST, () => {
   fs.writeFileSync(PID_FILE, String(process.pid), 'utf8');
   console.log('Shadow Raffle Studio: http://' + HOST + ':' + PORT);
