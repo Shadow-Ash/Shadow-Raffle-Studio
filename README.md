@@ -28,9 +28,9 @@ No npm packages are required.
 
 On Windows, double-click start-raffle.cmd, or run this in PowerShell from the project folder:
 
-~~~powershell
+```powershell
 .\start-raffle.ps1
-~~~
+```
 
 Then open:
 
@@ -38,21 +38,21 @@ http://127.0.0.1:4173
 
 To start the server directly:
 
-~~~powershell
+```powershell
 npm start
-~~~
+```
 
 Or run the Node.js entry point without npm:
 
-~~~powershell
+```powershell
 node .\server.cjs
-~~~
+```
 
 To stop the managed server:
 
-~~~powershell
+```powershell
 .\stop-raffle.ps1
-~~~
+```
 
 For the direct Node.js command, press Ctrl+C in that terminal.
 
@@ -103,5 +103,3 @@ There is no React, Next.js, TypeScript, database, cloud backend, or frontend bui
 ## License
 
 The application source code is MIT licensed. See LICENSE.
-
-The Tangem India logo in the asset folder is a separate third-party brand asset and is not covered by the MIT License. See ASSET-NOTICE.md.
